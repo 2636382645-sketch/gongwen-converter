@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公文转换器 - 一键生成符合 GB/T 9704-2012 标准的公文</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .privacy-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            font-size: 15px;
+            color: #c41e3a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .form-group label .required {
+            color: #c41e3a;
+            margin-left: 2px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #c41e3a;
+            box-shadow: 0 0 0 2px rgba(196,30,58,0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 13px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 20px 0 12px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .format-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .format-standard { background: #e6f7ff; color: #1890ff; }
+        .format-letter { background: #f6ffed; color: #52c41a; }
+        .format-command { background: #fff1f0; color: #f5222d; }
+        .format-memorandum { background: #fff7e6; color: #fa8c16; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #c41e3a;
+            color: white;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            background: #a01830;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input {
+            cursor: pointer;
+        }
+
+        .preview-area {
+            background: #fafafa;
+            border: 1px dashed #d9d9d9;
+            border-radius: 4px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .preview-empty {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+        }
+
+        .preview-empty svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .preview-doc {
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            min-height: 400px;
+            font-size: 14px;
+        }
+
+        .preview-doc .preview-header {
+            text-align: center;
+            color: #c41e3a;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #c41e3a;
+        }
+
+        .preview-doc .preview-doc-number {
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .preview-doc .preview-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 16px 0;
+        }
+
+        .preview-doc .preview-body {
+            color: #333;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .preview-doc .preview-footer {
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .result-area {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .result-area.show {
+            display: block;
+        }
+
+        .result-area.error {
+            background: #fff1f0;
+            border-color: #ffa39e;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #389e0d;
+        }
+
+        .result-area.error .result-title {
+            color: #cf1322;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            color: #389e0d;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .download-btn:hover {
+            background: #f6ffed;
+        }
+
+        .privacy-report {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #c41e3a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .field-hidden {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tip {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📄 公文转换器</h1>
+        <p>一键生成符合 GB/T 9704-2012 标准的党政机关公文</p>
+        <span class="privacy-badge">🔒 全程本地处理 · 数据永不离开您的设备</span>
+    </div>
+
+    <div class="container">
+        <!-- 左侧：表单 -->
+        <div class="card">
+            <div class="card-header">📝 公文信息</div>
+            <div class="card-body">
+                <form id="gongwenForm">
+                    <div class="form-group">
+                        <label>公文类型<span class="required">*</span></label>
+                        <select id="doc_type" name="doc_type">
+                            <option value="">请选择公文类型</option>
+                        </select>
+                        <div class="tip" id="formatTip"></div>
+                    </div>
+
+                    <div class="section-title">版头信息</div>
+
+                    <div class="form-group" data-field="issuing_agency">
+                        <label>发文机关<span class="required">*</span></label>
+                        <input type="text" id="issuing_agency" name="issuing_agency" placeholder="如：国务院办公厅">
+                    </div>
+
+                    <div class="form-group" data-field="doc_number">
+                        <label>发文字号</label>
+                        <input type="text" id="doc_number" name="doc_number" placeholder="如：国办发〔2024〕1号">
+                    </div>
+
+                    <div class="form-group" data-field="order_number">
+                        <label>令号/期号</label>
+                        <input type="text" id="order_number" name="order_number" placeholder="命令格式填令号，纪要格式填期号">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" data-field="copy_number">
+                            <label>份号</label>
+                            <input type="text" id="copy_number" name="copy_number" placeholder="6位数字">
+                        </div>
+                        <div class="form-group" data-field="signer">
+                            <label>签发人</label>
+                            <input type="text" id="signer" name="signer" placeholder="上行文需填写">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" data-field="classification">
+                            <label>密级</label>
+                            <select id="classification" name="classification">
+                                <option value="">无</option>
+                                <option value="秘密">秘密</option>
+                                <option value="机密">机密</option>
+                                <option value="绝密">绝密</option>
+                            </select>
+                        </div>
+                        <div class="form-group" data-field="urgency">
+                            <label>紧急程度</label>
+                            <select id="urgency" name="urgency">
+                                <option value="">普通</option>
+                                <option value="急件">急件</option>
+                                <option value="特急">特急</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" data-field="confidentiality_period">
+                        <label>保密期限</label>
+                        <input type="text" id="confidentiality_period" name="confidentiality_period" placeholder="如：3年（设定密级时填写）">
+                    </div>
+
+                    <div class="section-title">主体信息</div>
+
+                    <div class="form-group">
+                        <label>公文标题<span class="required">*</span></label>
+                        <input type="text" id="title" name="title" placeholder="如：关于做好某某工作的通知">
+                    </div>
+
+                    <div class="form-group" data-field="recipient">
+                        <label>主送机关</label>
+                        <input type="text" id="recipient" name="recipient" placeholder="如：各省、自治区、直辖市人民政府">
+                    </div>
+
+                    <div class="form-group">
+                        <label>正文内容<span class="required">*</span></label>
+                        <textarea id="content" name="content" rows="12" placeholder="正文内容，支持 Markdown 格式：
+
+## 一、标题一
+正文内容……
+
+### （一）标题二
+正文内容……
+
+#### 1. 标题三
+正文内容……"></textarea>
+                        <div class="tip">支持 ## 一级标题、### 二级标题、#### 三级标题、##### 四级标题</div>
+                    </div>
+
+                    <div class="form-group" data-field="notes">
+                        <label>附注</label>
+                        <input type="text" id="notes" name="notes" placeholder="如：联系人：张三，电话：...">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>成文日期</label>
+                            <input type="date" id="issue_date" name="issue_date">
+                        </div>
+                        <div class="form-group" data-field="issuing_agency_name">
+                            <label>发文机关署名</label>
+                            <input type="text" id="issuing_agency_name" name="issuing_agency_name" placeholder="默认同发文机关">
+                        </div>
+                    </div>
+
+                    <div class="section-title" data-section="attendees">出席人员（纪要专用）</div>
+
+                    <div class="form-group" data-field="attendees">
+                        <label>出席人员</label>
+                        <textarea id="attendees" name="attendees" rows="3" placeholder="每行一人，如：
+张三（省长）
+李四（副省长）"></textarea>
+                    </div>
+
+                    <div class="form-group" data-field="observers">
+                        <label>列席人员</label>
+                        <textarea id="observers" name="observers" rows="2" placeholder="每行一人"></textarea>
+                    </div>
+
+                    <div class="form-group" data-field="absentees">
+                        <label>请假人员</label>
+                        <textarea id="absentees" name="absentees" rows="2" placeholder="每行一人"></textarea>
+                    </div>
+
+                    <div class="section-title">版记信息</div>
+
+                    <div class="form-group" data-field="cc">
+                        <label>抄送机关</label>
+                        <textarea id="cc" name="cc" rows="2" placeholder="每行一个，如：
+中央军委办公厅
+各省军区"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" data-field="printing_agency">
+                            <label>印发机关</label>
+                            <input type="text" id="printing_agency" name="printing_agency">
+                        </div>
+                        <div class="form-group" data-field="printing_date">
+                            <label>印发日期</label>
+                            <input type="date" id="printing_date" name="printing_date">
+                        </div>
+                    </div>
+
+                    <div class="section-title">输出选项</div>
+
+                    <div class="form-group">
+                        <label>输出格式</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="formats" value="docx" checked>
+                                DOCX (Word)
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="formats" value="pdf">
+                                PDF
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="convertBtn">
+                        🚀 一键生成公文
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 右侧：预览和结果 -->
+        <div class="card">
+            <div class="card-header">👁️ 效果预览</div>
+            <div class="card-body">
+                <div id="previewArea">
+                    <div class="preview-area">
+                        <div class="preview-empty">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <line x1="10" y1="9" x2="8" y2="9"></line>
+                            </svg>
+                            <p>填写左侧表单，实时预览公文结构</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultArea" class="result-area">
+                    <div class="result-title" id="resultTitle">✅ 转换成功！</div>
+                    <div id="downloadLinks"></div>
+                    <div class="privacy-report" id="privacyReport"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 公文类型数据
+        let docTypes = [];
+
+        // 页面加载时获取类型列表
+        fetch('/api/types')
+            .then(r => r.json())
+            .then(data => {
+                docTypes = data.types;
+                const select = document.getElementById('doc_type');
+                data.types.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.type;
+                    opt.textContent = t.type + ' — ' + t.description;
+                    select.appendChild(opt);
+                });
+            });
+
+        // 公文类型改变时，更新字段显示
+        document.getElementById('doc_type').addEventListener('change', function(e) {
+            const type = e.target.value;
+            const typeInfo = docTypes.find(t => t.type === type);
+
+            // 显示版式格式提示
+            const tip = document.getElementById('formatTip');
+            if (typeInfo) {
+                const formatMap = {
+                    'standard': { name: '标准格式', cls: 'format-standard' },
+                    'letter': { name: '信函格式', cls: 'format-letter' },
+                    'command': { name: '命令格式', cls: 'format-command' },
+                    'memorandum': { name: '纪要格式', cls: 'format-memorandum' },
+                };
+                const fmt = formatMap[typeInfo.doc_format] || formatMap.standard;
+                tip.innerHTML = `使用 <span class="format-badge ${fmt.cls}">${fmt.name}</span> （GB/T 9704-2012）`;
+            } else {
+                tip.innerHTML = '';
+            }
+
+            // 根据格式显示/隐藏字段
+            updateFieldVisibility(typeInfo);
+
+            // 触发预览更新
+            updatePreview();
+        });
+
+        // 根据公文类型显示/隐藏字段
+        function updateFieldVisibility(typeInfo) {
+            if (!typeInfo) return;
+            const fmt = typeInfo.doc_format;
+
+            // 定义各格式需要隐藏的字段
+            const hideFields = {
+                'standard': ['order_number', 'attendees', 'observers', 'absentees'],
+                'letter': ['copy_number', 'classification', 'urgency', 'confidentiality_period',
+                           'signer', 'order_number', 'attendees', 'observers', 'absentees'],
+                'command': ['doc_number', 'copy_number', 'classification', 'urgency',
+                            'confidentiality_period', 'signer', 'recipient', 'cc',
+                            'printing_agency', 'printing_date', 'attendees', 'observers', 'absentees'],
+                'memorandum': ['doc_number', 'copy_number', 'classification', 'urgency',
+                               'confidentiality_period', 'signer', 'recipient',
+                               'printing_agency', 'printing_date', 'cc'],
+            };
+
+            const fieldsToHide = hideFields[fmt] || [];
+
+            // 显示所有字段
+            document.querySelectorAll('[data-field]').forEach(el => {
+                el.classList.remove('field-hidden');
+            });
+
+            // 隐藏不需要的字段
+            fieldsToHide.forEach(field => {
+                const el = document.querySelector(`[data-field="${field}"]`);
+                if (el) el.classList.add('field-hidden');
+            });
+
+            // 隐藏出席人员section标题（纪要外的格式）
+            const attendSection = document.querySelector('[data-section="attendees"]');
+            if (fmt !== 'memorandum') {
+                attendSection.classList.add('field-hidden');
+            } else {
+                attendSection.classList.remove('field-hidden');
+            }
+        }
+
+        // 监听所有输入变化，实时预览
+        document.querySelectorAll('#gongwenForm input, #gongwenForm select, #gongwenForm textarea').forEach(el => {
+            el.addEventListener('input', debounce(updatePreview, 300));
+            el.addEventListener('change', debounce(updatePreview, 300));
+        });
+
+        // 防抖
+        function debounce(fn, delay) {
+            let timer;
+            return function(...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn.apply(this, args), delay);
+            };
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const type = document.getElementById('doc_type').value;
+            const title = document.getElementById('title').value;
+            const agency = document.getElementById('issuing_agency').value;
+            const content = document.getElementById('content').value;
+
+            if (!type && !title && !agency && !content) {
+                return; // 空表单不预览
+            }
+
+            const typeInfo = docTypes.find(t => t.type === type);
+            const fmt = typeInfo ? typeInfo.doc_format : 'standard';
+
+            let html = '<div class="preview-doc">';
+
+            // 发文机关标志
+            if (agency) {
+                let agencyText = agency;
+                if (fmt === 'letter' && !agency.endsWith('函')) agencyText += '函';
+                if (fmt === 'command' && !agency.endsWith('令')) agencyText += '令';
+                if (fmt === 'memorandum' && !agency.endsWith('纪要')) agencyText += '纪要';
+                html += `<div class="preview-header">${escapeHtml(agencyText)}</div>`;
+            }
+
+            // 发文字号 / 令号 / 期号
+            const docNumber = document.getElementById('doc_number').value;
+            const orderNumber = document.getElementById('order_number').value;
+            if (docNumber && fmt !== 'command' && fmt !== 'memorandum') {
+                html += `<div class="preview-doc-number">${escapeHtml(docNumber)}</div>`;
+            }
+            if (orderNumber && (fmt === 'command' || fmt === 'memorandum')) {
+                html += `<div class="preview-doc-number">${escapeHtml(orderNumber)}</div>`;
+            }
+
+            // 红色分隔线（信函是双线，命令和纪要没有）
+            if (fmt === 'standard') {
+                html += '<div style="border-bottom: 2px solid #c41e3a; margin: 8px 0;"></div>';
+            } else if (fmt === 'letter') {
+                html += '<div style="border-top: 2px solid #c41e3a; border-bottom: 2px solid #c41e3a; margin: 8px 0; padding: 2px 0;"></div>';
+            }
+
+            // 标题
+            if (title) {
+                html += `<div class="preview-title">${escapeHtml(title)}</div>`;
+            }
+
+            // 正文
+            if (content) {
+                html += `<div class="preview-body">${formatPreviewContent(content)}</div>`;
+            }
+
+            html += '</div>';
+
+            document.getElementById('previewArea').innerHTML = html;
+        }
+
+        // 格式化预览正文（简易 Markdown）
+        function formatPreviewContent(text) {
+            const lines = text.split('\n');
+            let html = '';
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) {
+                    html += '<br>';
+                } else if (line.startsWith('## ')) {
+                    html += `<p style="font-weight:bold; margin-top:8px;">${escapeHtml(line.slice(3))}</p>`;
+                } else if (line.startsWith('### ')) {
+                    html += `<p style="margin-top:6px;">${escapeHtml(line.slice(4))}</p>`;
+                } else if (line.startsWith('#### ')) {
+                    html += `<p style="margin-top:4px;">${escapeHtml(line.slice(5))}</p>`;
+                } else if (line.startsWith('- ')) {
+                    html += `<p style="text-indent: 2em;">— ${escapeHtml(line.slice(2))}</p>`;
+                } else {
+                    html += `<p style="text-indent: 2em;">${escapeHtml(line)}</p>`;
+                }
+            });
+            return html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 表单提交
+        document.getElementById('gongwenForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('convertBtn');
+            const resultArea = document.getElementById('resultArea');
+
+            // 收集数据
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key === 'formats') {
+                    if (!data.formats) data.formats = [];
+                    data.formats.push(value);
+                } else {
+                    data[key] = value;
+                }
+            });
+
+            // 校验
+            if (!data.doc_type) {
+                showResult(false, ['请选择公文类型']);
+                return;
+            }
+            if (!data.title && !data.content) {
+                showResult(false, ['请填写标题或正文内容']);
+                return;
+            }
+            if (!data.formats || data.formats.length === 0) {
+                showResult(false, ['请至少选择一种输出格式']);
+                return;
+            }
+
+            // 禁用按钮，显示加载
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在生成...';
+            resultArea.classList.remove('show', 'error');
+
+            fetch('/api/convert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            })
+            .then(r => r.json())
+            .then(result => {
+                btn.disabled = false;
+                btn.textContent = '🚀 一键生成公文';
+
+                if (result.success) {
+                    showResult(true, null, result.downloads, result.privacy_report);
+                } else {
+                    showResult(false, result.errors || [result.error || '转换失败']);
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.textContent = '🚀 一键生成公文';
+                showResult(false, ['网络错误：' + err.message]);
+            });
+        });
+
+        // 显示结果
+        function showResult(success, errors, downloads, privacyReport) {
+            const resultArea = document.getElementById('resultArea');
+            const resultTitle = document.getElementById('resultTitle');
+            const downloadLinks = document.getElementById('downloadLinks');
+            const privacyReportEl = document.getElementById('privacyReport');
+
+            resultArea.classList.add('show');
+
+            if (success) {
+                resultArea.classList.remove('error');
+                resultTitle.textContent = '✅ 转换成功！';
+                let linksHtml = '';
+                if (downloads.docx) {
+                    linksHtml += `<a href="${downloads.docx.url}" class="download-btn" download>📄 下载 DOCX (${formatSize(downloads.docx.size)})</a>`;
+                }
+                if (downloads.pdf) {
+                    linksHtml += `<a href="${downloads.pdf.url}" class="download-btn" download>📑 下载 PDF (${formatSize(downloads.pdf.size)})</a>`;
+                }
+                downloadLinks.innerHTML = linksHtml;
+                privacyReportEl.textContent = privacyReport || '';
+                privacyReportEl.style.display = privacyReport ? 'block' : 'none';
+            } else {
+                resultArea.classList.add('error');
+                resultTitle.textContent = '❌ 转换失败';
+                downloadLinks.innerHTML = errors.map(e => `<div>• ${escapeHtml(e)}</div>`).join('');
+                privacyReportEl.style.display = 'none';
+            }
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        // 设置默认日期为今天
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('issue_date').value = today;
+        document.getElementById('printing_date').value = today;
+    </script>
+</body>
+</html>

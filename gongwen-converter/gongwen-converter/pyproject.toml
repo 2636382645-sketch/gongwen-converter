@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gongwen-converter"
+version = "0.1.0"
+description = "一键将文档转换为符合 GB/T 9704-2012 标准的党政机关公文格式 | One-click document to official government document format converter"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [
+    {name = "Gongwen Converter Contributors"}
+]
+keywords = ["公文", "公文格式", "党政机关", "GB/T 9704", "docx", "pdf", "official document", "government"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Office Suites",
+    "Topic :: Text Processing :: Markup",
+    "Topic :: Text Processing :: General",
+]
+dependencies = [
+    "python-docx>=1.1.0",
+    "PyYAML>=6.0",
+    "click>=8.1.0",
+]
+
+[project.optional-dependencies]
+web = [
+    "flask>=2.0.0",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+all = [
+    "flask>=2.0.0",
+]
+
+[project.scripts]
+gongwen = "gongwen.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/gongwen-converter"
+Repository = "https://github.com/your-org/gongwen-converter"
+Issues = "https://github.com/your-org/gongwen-converter/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gongwen*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
